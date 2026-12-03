@@ -21,7 +21,8 @@ Modo por horas: en lugar de "actividades" usa
 "bloques": [{"inicio": "06:50", "fin": "07:15", "pausa": false,
              "actividades": [{"actividad": "Charla de seguridad", "cantidad": "40"}]}]
 ("pausa": true para el almuerzo, que no suma al total) y
-"tiempo_perdido": [{"concepto": "SSHH", "minutos": 30}].
+"tiempo_perdido": [{"concepto": "SSHH", "minutos": 30}]
+("tiempo_perdido_titulo": "" quita la fila de título y deja solo la tabla).
 
 destinatarios.json: ver destinatarios.ejemplo.json.
 """
@@ -259,10 +260,12 @@ def crear_excel_horario(fecha, bloques, ruta, tperd, tp_titulo):
     for col, w in zip("ABCDE", [16, 11, 6, 70, 18]):
         ws.column_dimensions[col].width = w
     if tperd:
-        r = t + 2
-        ws.merge_cells(f"A{r}:E{r}"); c = ws[f"A{r}"]; c.value = tp_titulo
-        c.font = Font(name=F, size=12, bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor=AZUL)
-        c.alignment = Alignment(horizontal="center", vertical="center"); ws.row_dimensions[r].height = 22
+        r = t + 1
+        if tp_titulo:
+            r += 1
+            ws.merge_cells(f"A{r}:E{r}"); c = ws[f"A{r}"]; c.value = tp_titulo
+            c.font = Font(name=F, size=12, bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor=AZUL)
+            c.alignment = Alignment(horizontal="center", vertical="center"); ws.row_dimensions[r].height = 22
         r += 1; hdr(r, ["N°", "", "", "Concepto", "Tiempo"]); ws.merge_cells(f"A{r}:C{r}"); ws[f"A{r}"] = "N°"
         r_ini = r + 1
         for k, x in enumerate(tperd, 1):
@@ -327,7 +330,7 @@ def crear_html_horario(fecha, bloques, cfg, tperd, tp_titulo):
     tabla = f'<table class="MsoNormalTable" style="width:{TOT};border-collapse:collapse"><tbody>{"".join(f)}</tbody></table>'
     if tperd:
         tw = ["40pt", "330pt", "110pt"]; tt = "480pt"
-        g = [titulo(e(tp_titulo), 3, tt, "12pt", "24pt")]
+        g = [titulo(e(tp_titulo), 3, tt, "12pt", "24pt")] if tp_titulo else []
         g.append('<tr style="height:24pt">' + "".join(td(tw[i], h, "center", True, "#2E75B6", "24pt")
                                                      for i, h in enumerate(["N°", "Concepto", "Tiempo"])) + "</tr>")
         for k, x in enumerate(tperd, 1):
